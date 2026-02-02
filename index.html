@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>링크생성 + 텍스트 치환 매크로</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f5f7fa;
+}
+.container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 0 10px;
+}
+.panel {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* 탭 */
+.tab-btns {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.tab-btns button {
+  flex: 1;
+  padding: 16px;
+  font-size: 1.3em;
+  border: none;
+  cursor: pointer;
+  background: #e0e0e0;
+  transition: all 0.2s;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.tab-btns button:hover {
+  background: #d0d0d0;
+  transform: translateY(-2px);
+}
+.tab-btns .active {
+  background: #4a90e2;
+  color: white;
+}
+
+.tab-content {
+  display: none;
+}
+.tab-content.active {
+  display: block;
+}
+
+h2 {
+  margin-top: 0;
+  color: #333;
+  font-size: 1.8em;
+}
+
+/* 공통 */
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+  color: #555;
+}
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  font-size: 1em;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+textarea { 
+  resize: vertical;
+  font-family: inherit;
+}
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+button:hover {
+  opacity: 0.9;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 링크생성 */
+.link-section {
+  max-width: 600px;
+  margin: 0 auto;
+}
+.copy-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.copy-btn { 
+  background:#4caf50;
+  color:white;
+  padding:12px 16px;
+  flex: 1;
+}
+.vo-btn { 
+  background: #9c27b0;
+  color:white;
+  padding:12px 16px;
+  flex: 1;
+}
+.generate-btn {
+  background: #2196f3;
+  color: white;
+  padding: 14px;
+  width: 100%;
+  font-size: 1.1em;
+  margin-top: 12px;
+}
+
+/* 메시지 */
+.message {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 1em;
+  font-weight: 600;
+}
+.success {
+  background: #d4edda;
+  color: #155724;
+}
+.error {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* 텍스트 치환 */
+.big-display {
+  padding: 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 1.3em;
+  font-weight: bold;
+  text-align: center;
+  min-height: 24px;
+}
+.date-box { background: #e8f5e9; color: #2e7d32; }
+.count-box { background: #fff3e0; color: #e65100; }
+.time1-box { background: #e8f5e9; color: #2e7d32; }
+.time2-box { background: #fff3e0; color: #e65100; }
+.empty { opacity: 0.5; font-style: italic; }
+
+.date-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: stretch;
+}
+.date-btn-today {
+  flex: 2;
+  height: 150px;
+  background: #e3f2fd;
+  font-size: 1.5em;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.date-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.date-btn {
+  padding: 12px;
+  background: #e3f2fd;
+  font-size: 1.1em;
+  font-weight: 600;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.date-btn.selected,
+.date-btn-today.selected {
+  background: #2196f3;
+  color: white;
+}
+
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  min-height: 400px;
+}
+.count-btn {
+  padding: 10px;
+  font-size: 1.1em;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.count-btn:hover {
+  background: #e0e0e0;
+}
+.count-btn.selected {
+  background: #ff9800;
+  color: white;
+}
+.count-big {
+  font-size: 1.8em;
+  padding: 16px;
+  font-weight: 700;
+}
+.count-1 { grid-column: 1 / 3; grid-row: 1 / 3; }
+.count-2 { grid-column: 3 / 5; grid-row: 1 / 3; }
+.count-3 { grid-column: 1 / 3; grid-row: 3 / 5; }
+.count-4 { grid-column: 3 / 5; grid-row: 3 / 5; }
+.count-5 { grid-column: 1; grid-row: 5; }
+.count-6 { grid-column: 2; grid-row: 5; }
+.count-7 { grid-column: 3; grid-row: 5; }
+.count-8 { grid-column: 4; grid-row: 5; }
+.count-9 { grid-column: 1; grid-row: 6; }
+.count-10 { grid-column: 2; grid-row: 6; }
+.count-11 { grid-column: 3; grid-row: 6; }
+.count-12 { grid-column: 4; grid-row: 6; }
+
+.time-block {
+  border: 2px solid #e0e0e0;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 10px;
+  background: #fafafa;
+}
+.time-title {
+  font-weight: 700;
+  font-size: 1.1em;
+  margin-bottom: 10px;
+  color: #555;
+}
+.time-wrap {
+  display: flex;
+  gap: 10px;
+}
+.time-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.time-row {
+  display: flex;
+  gap: 6px;
+}
+.time-btn {
+  flex: 1;
+  height: 60px;
+  font-size: 1.2em;
+  background: #f5f5f5;
+  font-weight: 600;
+}
+.time-btn:hover {
+  background: #e0e0e0;
+}
+.time-btn.selected {
+  background: #4caf50;
+  color: white;
+}
+.adjust-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.adjust-btn {
+  flex: 1;
+  width: 70px;
+  font-size: 1.3em;
+  color: white;
+  font-weight: 700;
+}
+.minus { background: #2196f3; }
+.plus { background: #f44336; }
+
+/* 템플릿 */
+.template-wrap {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.template-box {
+  width: 50%;
+}
+.template-item {
+  border: 1px solid #e0e0e0;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: #fafafa;
+}
+.template-name {
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #333;
+}
+.template-content {
+  background: white;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-family: monospace;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin-bottom: 8px;
+  border: 1px solid #e0e0e0;
+  max-height: 100px;
+  overflow-y: auto;
+}
+.template-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.green { background:#4caf50;color:white;padding:8px 12px;flex:1;min-width:80px; }
+.red { background:#f44336;color:white;padding:8px 12px;min-width:80px; }
+.blue { background:#2196f3;color:white;padding:10px;width:100%;margin-top:8px; }
+
+/* 반응형 */
+@media (max-width: 768px) {
+  .tab-btns button {
+    font-size: 1.1em;
+    padding: 12px;
+  }
+  .template-wrap {
+    flex-direction: column;
+  }
+  .template-box {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- 탭 버튼 -->
+<div class="tab-btns">
+  <button class="active" data-tab="linkTab">🔗 링크 생성</button>
+  <button data-tab="textTab">📝 텍스트 치환</button>
+</div>
+
+<div class="panel">
+
+<!-- ================= 링크 생성 탭 ================= -->
+<div id="linkTab" class="tab-content active">
+  <div class="link-section">
+    <h2>🔗 링크 생성</h2>
+
+    <label for="classNum">클래스 넘버</label>
+    <input id="classNum" type="text" placeholder="예: 1576">
+
+    <label for="participant">참가자 이름</label>
+    <input id="participant" type="text" placeholder="예: 라이브올">
+
+    <button class="generate-btn" id="generateLinkBtn">링크 생성</button>
+
+    <label for="finalLink">완성된 링크</label>
+    <textarea id="finalLink" readonly rows="3"></textarea>
+
+    <div class="copy-row">
+      <button class="copy-btn" id="copyLinkBtn" disabled>복사</button>
+      <button class="vo-btn" id="volaBtn">vo.la 바로가기</button>
+    </div>
+
+    <div id="linkMessage"></div>
+
+    <label for="memoArea">메모</label>
+    <textarea id="memoArea" placeholder="복사 후 메모용 입력창" rows="4"></textarea>
+  </div>
+</div>
+
+<!-- ================= 텍스트 치환 탭 ================= -->
+<div id="textTab" class="tab-content">
+  <h2>📝 텍스트 치환</h2>
+
+  <!-- 수업 링크 / 수업명 -->
+  <label for="classLink">수업 링크 (vo.la 단축링크 필수)</label>
+  <input id="classLink" type="url" placeholder="https://example.com/class">
+
+  <label for="className">🏪 수업명</label>
+  <input id="className" type="text" placeholder="예: 파이썬 기초">
+
+  <!-- 날짜 -->
+  <label>📅 날짜</label>
+  <div class="date-btns" id="dateBtns"></div>
+  <div id="dateDisplay" class="big-display date-box empty">날짜를 선택해주세요</div>
+
+  <!-- 회차 -->
+  <label>🔢 회차</label>
+  <div class="count-grid" id="countGrid"></div>
+  <div id="countDisplay" class="big-display count-box empty">회차를 선택해주세요</div>
+
+  <!-- 시간 -->
+  <div class="time-block">
+    <div class="time-title">⏰ 시간</div>
+    <div class="time-wrap">
+      <div class="time-grid">
+        <div class="time-row" id="hourRow1"></div>
+        <div class="time-row" id="minRow1"></div>
+      </div>
+      <div class="adjust-col">
+        <button class="adjust-btn plus" data-time="1" data-adjust="5">+5</button>
+        <button class="adjust-btn minus" data-time="1" data-adjust="-5">-5</button>
+      </div>
+    </div>
+    <div id="time1Display" class="big-display time1-box empty">시간을 선택해주세요</div>
+  </div>
+
+  <!-- 시간2 -->
+  <div class="time-block">
+    <div class="time-title">⏰ 시간2</div>
+    <div class="time-wrap">
+      <div class="time-grid">
+        <div class="time-row" id="hourRow2"></div>
+        <div class="time-row" id="minRow2"></div>
+      </div>
+      <div class="adjust-col">
+        <button class="adjust-btn plus" data-time="2" data-adjust="5">+5</button>
+        <button class="adjust-btn minus" data-time="2" data-adjust="-5">-5</button>
+      </div>
+    </div>
+    <div id="time2Display" class="big-display time2-box empty">시간을 선택해주세요</div>
+  </div>
+
+  <!-- 치환 -->
+  <div style="display: flex; gap: 10px; margin-top: 12px;">
+    <div style="flex: 1;">
+      <label for="exampleText">입력 예시 (참고용)</label>
+      <textarea id="exampleText" rows="6" readonly style="background: #f9f9f9; color: #555;" placeholder="템플릿에서 '예시로 보기'를 클릭하면 여기에 표시됩니다"></textarea>
+    </div>
+    <div style="flex: 1;">
+      <label for="targetText">치환 대상 텍스트 (실제 작업용)</label>
+      <textarea id="targetText" rows="6" placeholder="[날짜], [수업명], [수업 링크], [N], [시간], [시간2] 변수를 사용할 수 있습니다"></textarea>
+    </div>
+  </div>
+  <button class="blue" id="replaceBtn">치환하기</button>
+
+  <label for="resultText">결과</label>
+  <textarea id="resultText" rows="4" readonly></textarea>
+  <button class="copy-btn" id="copyResultBtn" disabled>복사</button>
+
+  <div id="textMessage"></div>
+
+  <!-- 템플릿 -->
+  <div class="template-wrap">
+    <div class="template-box">
+      <h3>💾 저장된 템플릿</h3>
+      <div id="templateList"></div>
+    </div>
+    <div class="template-box">
+      <h3>➕ 새 템플릿</h3>
+      <input id="tplName" type="text" placeholder="템플릿 이름">
+      <textarea id="tplText" rows="4" placeholder="템플릿 내용"></textarea>
+      <button class="blue" id="saveTplBtn">저장</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+// ==================== 상태 관리 ====================
+const state = {
+  date: '',
+  count: null,
+  time1: { h: null, m: null },
+  time2: { h: null, m: null }
+};
+
+// ==================== 유틸리티 함수 ====================
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showMessage(elementId, message, type = 'success') {
+  const el = document.getElementById(elementId);
+  el.innerHTML = `<div class="message ${type}">${escapeHtml(message)}</div>`;
+  setTimeout(() => {
+    el.innerHTML = '';
+  }, 3000);
+}
+
+async function copyToClipboard(text) {
+  // Method 1: Modern Clipboard API (HTTPS/localhost only)
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      console.log('Clipboard API failed, trying fallback:', e);
+    }
+  }
+  
+  // Method 2: Fallback for file:// protocol
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, 99999); // For mobile
+    
+    const success = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    
+    return success;
+  } catch (e) {
+    console.error('All copy methods failed:', e);
+    return false;
+  }
+}
+
+// ==================== 탭 전환 ====================
+function initTabs() {
+  document.querySelectorAll('.tab-btns button').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const targetTab = this.dataset.tab;
+      
+      // 탭 버튼 활성화
+      document.querySelectorAll('.tab-btns button').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      
+      // 탭 컨텐츠 활성화
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(targetTab).classList.add('active');
+    });
+  });
+}
+
+// ==================== 링크 생성 ====================
+function initLinkGenerator() {
+  const classNumInput = document.getElementById('classNum');
+  const participantInput = document.getElementById('participant');
+  const generateBtn = document.getElementById('generateLinkBtn');
+  const finalLinkArea = document.getElementById('finalLink');
+  const copyLinkBtn = document.getElementById('copyLinkBtn');
+  const volaBtn = document.getElementById('volaBtn');
+
+  generateBtn.addEventListener('click', () => {
+    const classNum = classNumInput.value.trim();
+    const participant = participantInput.value.trim();
+
+    if (!classNum) {
+      showMessage('linkMessage', '클래스 넘버를 입력해주세요', 'error');
+      classNumInput.focus();
+      return;
+    }
+
+    if (!participant) {
+      showMessage('linkMessage', '참가자 이름을 입력해주세요', 'error');
+      participantInput.focus();
+      return;
+    }
+
+    const link = `http://www.liveall.co.kr/room/u/${encodeURIComponent(classNum)}/test?nickname=${encodeURIComponent(participant)}`;
+    finalLinkArea.value = link;
+    copyLinkBtn.disabled = false;
+    showMessage('linkMessage', '✅ 링크가 생성되었습니다!', 'success');
+  });
+
+  copyLinkBtn.addEventListener('click', async () => {
+    const success = await copyToClipboard(finalLinkArea.value);
+    if (success) {
+      showMessage('linkMessage', '📋 복사되었습니다!', 'success');
+    } else {
+      showMessage('linkMessage', '복사에 실패했습니다', 'error');
+    }
+  });
+
+  volaBtn.addEventListener('click', () => {
+    window.open('https://vo.la/user/shortener', '_blank');
+  });
+}
+
+// ==================== 날짜 선택 ====================
+function initDateButtons() {
+  const dateBtns = document.getElementById('dateBtns');
+  const dateLabels = ['오늘', '내일', '모레'];
+
+  // 오늘 버튼 (정사각형)
+  const todayBtn = document.createElement('button');
+  todayBtn.className = 'date-btn-today';
+  todayBtn.textContent = dateLabels[0];
+  todayBtn.dataset.offset = 0;
+
+  todayBtn.addEventListener('click', function() {
+    document.querySelectorAll('.date-btn, .date-btn-today').forEach(b => b.classList.remove('selected'));
+    this.classList.add('selected');
+
+    const day = new Date();
+    const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+    state.date = `${day.getMonth() + 1}월 ${day.getDate()}일 ${weekdays[day.getDay()]}요일`;
+    
+    const display = document.getElementById('dateDisplay');
+    display.textContent = state.date;
+    display.classList.remove('empty');
+  });
+
+  dateBtns.appendChild(todayBtn);
+
+  // 내일, 모레 버튼들을 담을 컨테이너
+  const stackContainer = document.createElement('div');
+  stackContainer.className = 'date-btn-stack';
+
+  // 내일, 모레 버튼
+  for (let i = 1; i <= 2; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'date-btn';
+    btn.textContent = dateLabels[i];
+    btn.dataset.offset = i;
+
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.date-btn, .date-btn-today').forEach(b => b.classList.remove('selected'));
+      this.classList.add('selected');
+
+      const day = new Date();
+      day.setDate(day.getDate() + parseInt(this.dataset.offset));
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      state.date = `${day.getMonth() + 1}월 ${day.getDate()}일 ${weekdays[day.getDay()]}요일`;
+      
+      const display = document.getElementById('dateDisplay');
+      display.textContent = state.date;
+      display.classList.remove('empty');
+    });
+
+    stackContainer.appendChild(btn);
+  }
+
+  dateBtns.appendChild(stackContainer);
+}
+
+// ==================== 회차 선택 ====================
+function initCountButtons() {
+  const countGrid = document.getElementById('countGrid');
+
+  for (let i = 1; i <= 12; i++) {
+    const btn = document.createElement('button');
+    btn.className = `count-btn count-${i} ${i <= 4 ? 'count-big' : ''}`;
+    btn.textContent = i;
+    btn.dataset.count = i;
+
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+      this.classList.add('selected');
+
+      state.count = parseInt(this.dataset.count);
+      const display = document.getElementById('countDisplay');
+      display.textContent = `${state.count}회차`;
+      display.classList.remove('empty');
+    });
+
+    countGrid.appendChild(btn);
+  }
+}
+
+// ==================== 시간 선택 ====================
+function initTimeButtons() {
+  const hours = [6, 7, 8, 9];
+  const minutes = [0, 15, 30, 45];
+
+  [1, 2].forEach(timeNum => {
+    const hourRow = document.getElementById(`hourRow${timeNum}`);
+    const minRow = document.getElementById(`minRow${timeNum}`);
+
+    // 2x2 그리드로 재구성
+    // 첫 번째 행: 6시, 7시, 00분, 15분
+    for (let i = 0; i < 2; i++) {
+      const hBtn = document.createElement('button');
+      hBtn.className = 'time-btn';
+      hBtn.textContent = hours[i] + '시';
+      hBtn.dataset.hour = hours[i];
+      hBtn.dataset.time = timeNum;
+
+      hBtn.addEventListener('click', function() {
+        document.querySelectorAll(`#hourRow${timeNum} .time-btn, #minRow${timeNum} .time-btn`).forEach(b => {
+          if (b.dataset.hour) b.classList.remove('selected');
+        });
+        this.classList.add('selected');
+
+        state[`time${timeNum}`].h = parseInt(this.dataset.hour);
+        renderTime(timeNum);
+      });
+
+      hourRow.appendChild(hBtn);
+    }
+
+    for (let i = 0; i < 2; i++) {
+      const mBtn = document.createElement('button');
+      mBtn.className = 'time-btn';
+      mBtn.textContent = String(minutes[i]).padStart(2, '0') + '분';
+      mBtn.dataset.minute = minutes[i];
+      mBtn.dataset.time = timeNum;
+
+      mBtn.addEventListener('click', function() {
+        document.querySelectorAll(`#hourRow${timeNum} .time-btn, #minRow${timeNum} .time-btn`).forEach(b => {
+          if (b.dataset.minute) b.classList.remove('selected');
+        });
+        this.classList.add('selected');
+
+        state[`time${timeNum}`].m = parseInt(this.dataset.minute);
+        renderTime(timeNum);
+      });
+
+      hourRow.appendChild(mBtn);
+    }
+
+    // 두 번째 행: 8시, 9시, 30분, 45분
+    for (let i = 2; i < 4; i++) {
+      const hBtn = document.createElement('button');
+      hBtn.className = 'time-btn';
+      hBtn.textContent = hours[i] + '시';
+      hBtn.dataset.hour = hours[i];
+      hBtn.dataset.time = timeNum;
+
+      hBtn.addEventListener('click', function() {
+        document.querySelectorAll(`#hourRow${timeNum} .time-btn, #minRow${timeNum} .time-btn`).forEach(b => {
+          if (b.dataset.hour) b.classList.remove('selected');
+        });
+        this.classList.add('selected');
+
+        state[`time${timeNum}`].h = parseInt(this.dataset.hour);
+        renderTime(timeNum);
+      });
+
+      minRow.appendChild(hBtn);
+    }
+
+    for (let i = 2; i < 4; i++) {
+      const mBtn = document.createElement('button');
+      mBtn.className = 'time-btn';
+      mBtn.textContent = String(minutes[i]).padStart(2, '0') + '분';
+      mBtn.dataset.minute = minutes[i];
+      mBtn.dataset.time = timeNum;
+
+      mBtn.addEventListener('click', function() {
+        document.querySelectorAll(`#hourRow${timeNum} .time-btn, #minRow${timeNum} .time-btn`).forEach(b => {
+          if (b.dataset.minute) b.classList.remove('selected');
+        });
+        this.classList.add('selected');
+
+        state[`time${timeNum}`].m = parseInt(this.dataset.minute);
+        renderTime(timeNum);
+      });
+
+      minRow.appendChild(mBtn);
+    }
+  });
+
+  // 조정 버튼
+  document.querySelectorAll('.adjust-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const timeNum = parseInt(this.dataset.time);
+      const adjustment = parseInt(this.dataset.adjust);
+
+      if (state[`time${timeNum}`].h === null) {
+        state[`time${timeNum}`].h = 6;
+      }
+      if (state[`time${timeNum}`].m === null) {
+        state[`time${timeNum}`].m = 0;
+      }
+
+      let totalMinutes = state[`time${timeNum}`].h * 60 + state[`time${timeNum}`].m + adjustment;
+      
+      if (totalMinutes < 0) totalMinutes = 0;
+      if (totalMinutes > 1439) totalMinutes = 1439; // 23:59까지
+
+      state[`time${timeNum}`].h = Math.floor(totalMinutes / 60);
+      state[`time${timeNum}`].m = totalMinutes % 60;
+
+      renderTime(timeNum);
+    });
+  });
+}
+
+function renderTime(timeNum) {
+  const time = state[`time${timeNum}`];
+  const display = document.getElementById(`time${timeNum}Display`);
+
+  if (time.h === null || time.m === null) {
+    display.textContent = '시간을 선택해주세요';
+    display.classList.add('empty');
+    return;
+  }
+
+  display.textContent = `${time.h}시 ${String(time.m).padStart(2, '0')}분`;
+  display.classList.remove('empty');
+}
+
+// ==================== 텍스트 치환 ====================
+function initTextReplacement() {
+  const targetText = document.getElementById('targetText');
+  const resultText = document.getElementById('resultText');
+  const replaceBtn = document.getElementById('replaceBtn');
+  const copyResultBtn = document.getElementById('copyResultBtn');
+
+  replaceBtn.addEventListener('click', () => {
+    let text = targetText.value;
+
+    const replacements = {
+      '[날짜]': state.date,
+      '[수업명]': document.getElementById('className').value.trim(),
+      '[수업 링크]': document.getElementById('classLink').value.trim(),
+      '[N]': state.count !== null ? state.count.toString() : '',
+      '[시간]': state.time1.h !== null && state.time1.m !== null 
+        ? `${state.time1.h}시 ${String(state.time1.m).padStart(2, '0')}분` 
+        : '',
+      '[시간2]': state.time2.h !== null && state.time2.m !== null 
+        ? `${state.time2.h}시 ${String(state.time2.m).padStart(2, '0')}분` 
+        : ''
+    };
+
+    Object.entries(replacements).forEach(([key, value]) => {
+      text = text.replaceAll(key, value);
+    });
+
+    resultText.value = text;
+    copyResultBtn.disabled = false;
+    showMessage('textMessage', '✅ 치환이 완료되었습니다!', 'success');
+  });
+
+  copyResultBtn.addEventListener('click', async () => {
+    const success = await copyToClipboard(resultText.value);
+    if (success) {
+      showMessage('textMessage', '📋 결과가 복사되었습니다!', 'success');
+    } else {
+      showMessage('textMessage', '복사에 실패했습니다', 'error');
+    }
+  });
+}
+
+// ==================== 템플릿 관리 ====================
+function initTemplates() {
+  const tplName = document.getElementById('tplName');
+  const tplText = document.getElementById('tplText');
+  const saveTplBtn = document.getElementById('saveTplBtn');
+
+  saveTplBtn.addEventListener('click', () => {
+    const name = tplName.value.trim();
+    const text = tplText.value.trim();
+
+    if (!name) {
+      showMessage('textMessage', '템플릿 이름을 입력해주세요', 'error');
+      tplName.focus();
+      return;
+    }
+
+    if (!text) {
+      showMessage('textMessage', '템플릿 내용을 입력해주세요', 'error');
+      tplText.focus();
+      return;
+    }
+
+    saveTemplate(name, text);
+    tplName.value = '';
+    tplText.value = '';
+    showMessage('textMessage', '💾 템플릿이 저장되었습니다!', 'success');
+  });
+
+  loadTemplates();
+}
+
+function getTemplates() {
+  try {
+    return JSON.parse(localStorage.getItem('templates') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveTemplate(name, text) {
+  try {
+    const templates = getTemplates();
+    templates.push({ name, text, createdAt: new Date().toISOString() });
+    localStorage.setItem('templates', JSON.stringify(templates));
+    loadTemplates();
+  } catch (e) {
+    showMessage('textMessage', '템플릿 저장에 실패했습니다', 'error');
+    console.error('Template save error:', e);
+  }
+}
+
+function loadTemplates() {
+  const listEl = document.getElementById('templateList');
+  const templates = getTemplates();
+
+  if (templates.length === 0) {
+    listEl.innerHTML = '<p style="color:#999;font-size:0.9em;">저장된 템플릿이 없습니다</p>';
+    return;
+  }
+
+  listEl.innerHTML = '';
+
+  templates.forEach((tpl, index) => {
+    const item = document.createElement('div');
+    item.className = 'template-item';
+
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'template-name';
+    nameDiv.textContent = tpl.name;
+
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'template-content';
+    contentDiv.textContent = tpl.text;
+
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'template-actions';
+
+    const showExampleBtn = document.createElement('button');
+    showExampleBtn.className = 'green';
+    showExampleBtn.textContent = '예시로 보기';
+    showExampleBtn.addEventListener('click', () => {
+      document.getElementById('exampleText').value = tpl.text;
+      showMessage('textMessage', `"${tpl.name}" 템플릿을 예시로 표시했습니다`, 'success');
+    });
+
+    const useBtn = document.createElement('button');
+    useBtn.className = 'green';
+    useBtn.textContent = '사용';
+    useBtn.addEventListener('click', () => {
+      document.getElementById('targetText').value = tpl.text;
+      showMessage('textMessage', `"${tpl.name}" 템플릿을 적용했습니다`, 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const copyBtn = document.createElement('button');
+    copyBtn.className = 'green';
+    copyBtn.textContent = '복사';
+    copyBtn.addEventListener('click', async () => {
+      const success = await copyToClipboard(tpl.text);
+      if (success) {
+        showMessage('textMessage', `"${tpl.name}" 복사됨`, 'success');
+      } else {
+        showMessage('textMessage', '복사 실패', 'error');
+      }
+    });
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'red';
+    deleteBtn.textContent = '삭제';
+    deleteBtn.addEventListener('click', () => {
+      if (confirm(`"${tpl.name}" 템플릿을 삭제하시겠습니까?`)) {
+        deleteTemplate(index);
+      }
+    });
+
+    actionsDiv.appendChild(showExampleBtn);
+    actionsDiv.appendChild(useBtn);
+    actionsDiv.appendChild(copyBtn);
+    actionsDiv.appendChild(deleteBtn);
+
+    item.appendChild(nameDiv);
+    item.appendChild(contentDiv);
+    item.appendChild(actionsDiv);
+
+    listEl.appendChild(item);
+  });
+}
+
+function deleteTemplate(index) {
+  try {
+    const templates = getTemplates();
+    templates.splice(index, 1);
+    localStorage.setItem('templates', JSON.stringify(templates));
+    loadTemplates();
+    showMessage('textMessage', '🗑️ 템플릿이 삭제되었습니다', 'success');
+  } catch (e) {
+    showMessage('textMessage', '삭제 실패', 'error');
+    console.error('Template delete error:', e);
+  }
+}
+
+// ==================== 초기화 ====================
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  initLinkGenerator();
+  initDateButtons();
+  initCountButtons();
+  initTimeButtons();
+  initTextReplacement();
+  initTemplates();
+});
+</script>
+
+</body>
+</html>
